@@ -1,6 +1,8 @@
 package com.project.jobportal.controller;
 
 import com.project.jobportal.entity.*;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 import com.project.jobportal.services.JobPostActivityService;
 import com.project.jobportal.services.JobSeekerApplyService;
 import com.project.jobportal.services.JobSeekerSaveService;
@@ -32,6 +34,8 @@ public class JobPostActivityController {
     private final JobPostActivityService jobPostActivityService;
     private final JobSeekerApplyService jobSeekerApplyService;
     private final JobSeekerSaveService jobSeekerSaveService;
+    
+    private static final Logger logger = LogManager.getLogger(JobPostActivityService.class);
 
     @Autowired
     public JobPostActivityController(UsersService usersService, JobPostActivityService jobPostActivityService, JobSeekerApplyService jobSeekerApplyService, JobSeekerSaveService jobSeekerSaveService) {
@@ -170,6 +174,7 @@ public class JobPostActivityController {
         jobPostActivity.setPostedDate(new Date());
         model.addAttribute("jobPostActivity", jobPostActivity);
         JobPostActivity saved = jobPostActivityService.addNew(jobPostActivity);
+        logger.info("New Job added: {}", model.getAttribute("jobPostActivity"));
         return "redirect:/dashboard/";
     }
 
@@ -178,6 +183,7 @@ public class JobPostActivityController {
         JobPostActivity jobPostActivity = jobPostActivityService.getOne(id);
         model.addAttribute("jobPostActivity", jobPostActivity);
         model.addAttribute("user", usersService.getCurrentUserProfile());
+        logger.info("New Job added: {}",id+"edit");
         return "add-jobs";
     }
 

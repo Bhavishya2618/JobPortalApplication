@@ -1,16 +1,10 @@
 package com.project.jobportal.controller;
 
-import com.project.jobportal.entity.Users;
-import com.project.jobportal.entity.UsersType;
-import com.project.jobportal.services.UsersService;
-import com.project.jobportal.services.UsersTypeService;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.validation.Valid;
-import org.jspecify.annotations.Nullable;
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.stereotype.Controller;
@@ -18,8 +12,14 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 
-import java.util.List;
-import java.util.Optional;
+import com.project.jobportal.entity.Users;
+import com.project.jobportal.entity.UsersType;
+import com.project.jobportal.services.UsersService;
+import com.project.jobportal.services.UsersTypeService;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 
 @Controller
 public class UsersController {
@@ -57,7 +57,19 @@ public class UsersController {
     }
 
     @GetMapping("/login")
-    public String login() {
+    public String login(@org.springframework.web.bind.annotation.RequestParam(value = "error", required = false) String error,
+                        @org.springframework.web.bind.annotation.RequestParam(value = "logout", required = false) String logout,
+                        Model model) {
+        if (error != null) {
+            if ("deactivated".equals(error)) {
+                model.addAttribute("errorMessage", "Your account is deactivated. Contact the administrator to reactivate it.");
+            } else {
+                model.addAttribute("errorMessage", "Invalid email or password. Please try again.");
+            }
+        }
+        if (logout != null) {
+            model.addAttribute("successMessage", "You have been logged out successfully.");
+        }
         return "login";
     }
 

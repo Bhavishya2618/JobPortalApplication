@@ -22,74 +22,62 @@
       rel="stylesheet"
       type="text/css"
       media="all"
-      th:href="@{/css/styles.css}"
+      th:href="@{/css/login.css}"
     />
     <link rel="icon" type="image/png" href="/assets/web-icon.png">
     <meta charset="ISO-8859-1" />
     <title>Login</title>
   </head>
 
-  <body>
+  <body class="login-page">
 
-    <div class="row" style="margin-right:0">
-      <div class="col-md-6">
-        <div class="coffee_mug_background">
-          <div >
-            <a href="/" class="logo-link">
-    <img th:src="@{/assets/spiderlogo-rmb.png}" alt="JobSpider Logo" class="logo">
-</a>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-6">
-        <div class="myForm" style="align-items:center">
-          <form th:action="@{/login}" th:object="${user}" method="post">
-            <h1 class="text-center bold font-weight-bold mb-4">Login</h1>
-            <div class="form-group">
-              <input
-                placeholder="Email"
-                name="username"
-                field="{email}"
-                type="email"
-                class="form-control"
-                required
-              />
-            </div>
-            <div class="form-group">
-              <input
-                placeholder="Password"
-                name="password"
-                field="{password}"
-                type="password"
-                class="form-control"
-                required
-              />
-            </div>
-            <div class="clearfix mb-4">
-              <label class="float-left form-check-label"
-                ><input type="checkbox" /> Remember me</label
-              >
-              <a href="#" class="color-text float-right">Forgot Password?</a>
-            </div>
-            <div class="form-group">
-              <button type="submit" class="myBtn">Log in</button>
-            </div>
+<!-- FULL BACKGROUND -->
+<div class="bg-container">
 
-            <p class="text-center">
-              Are you a new User?
-              <a
-                class="color-text"
-                href="#"
-                th:href="@{/register}"
-              >
-                Register Now</a
-              >
-            </p>
-          </form>
+  <!-- LOGO -->
+  <a href="index" class="logo-link">
+    <img th:src="@{/assets/spiderlogo-rmb.png}" class="logo">
+  </a>
+
+  <!-- CENTER FORM -->
+  <div class="center-wrapper">
+    <div class="login-card">
+
+      <form th:action="@{/login}" method="post" autocomplete="off">
+
+        <h2>Login</h2>
+
+        <div th:if="${errorMessage}" class="alert alert-danger" style="margin-bottom: 1rem;">
+            <span th:text="${errorMessage}"></span>
         </div>
-      </div>
+        <div th:if="${successMessage}" class="alert alert-success" style="margin-bottom: 1rem;">
+            <span th:text="${successMessage}"></span>
+        </div>
+
+        <input type="email" name="username" placeholder="Email" required autocomplete="username" class="form-control">
+
+        <input type="password" name="password" placeholder="Password" required autocomplete="current-password" class="form-control">
+
+        <div class="options">
+          <label><input type="checkbox"> Remember me</label>
+          <a href="#">Forgot Password?</a>
+        </div>
+
+        <button type="submit" class="login-btn">Log in</button>
+
+        <p>
+          Are you a new user?
+          <a th:href="@{/register}">Register Now</a>
+        </p>
+
+      </form>
+
     </div>
-  </body>
+  </div>
+
+</div>
+
+</body>
   <script
     type="text/javascript"
     th:src="@{/webjars/jquery/jquery.min.js}"

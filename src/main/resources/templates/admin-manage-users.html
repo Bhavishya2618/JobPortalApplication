@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Manage All Users - Admin</title>
+    <link rel="icon" type="image/png" href="/assets/web-icon.png">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/styles.css}"/>
+    <link rel="stylesheet" type="text/css" th:href="@{/css/admin-users.css}"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.css}"/>
+    <style>
+        .admin-sidebar {
+            background-color: #2c3e50;
+                        <td th:text="${user.fullName != null && user.fullName != '' ? user.fullName : 'No Name'}"></td>
+            padding: 20px 0;
+        }
+        .admin-sidebar .nav-link {
+            color: #ecf0f1;
+            padding: 15px 20px;
+            margin: 5px 0;
+            border-left: 3px solid transparent;
+                            <span class="badge bg-info" th:text="${user.userType}"></span>
+        .admin-sidebar .nav-link:hover {
+            color: #3498db;
+            background-color: rgba(52, 152, 219, 0.1);
+            border-left-color: #3498db;
+        }
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        .admin-content {
+            flex: 1;
+            padding: 30px;
+            background-color: #ecf0f1;
+        }
+        .status-badge-active {
+            background-color: #27ae60;
+                                <a th:href="@{/admin/user/{id}/quick-deactivate(id=${user.userId}, view=users)}" 
+                                   class="btn btn-sm btn-danger action-btn user-toggle-btn"
+                                   data-action="deactivate"
+                                   data-message="Deactivate this user?"
+                                   onclick="return confirmUserToggle(this)">
+                                    <i class="fas fa-ban me-1"></i>Deactivate
+                                </a>
+        .status-badge-inactive {
+            background-color: #e74c3c;
+                                <a th:href="@{/admin/user/{id}/quick-activate(id=${user.userId}, view=users)}"
+                                   class="btn btn-sm btn-success action-btn user-toggle-btn"
+                                   data-action="activate"
+                                   data-message="Activate this user?"
+                                   onclick="return confirmUserToggle(this)">
+                                    <i class="fas fa-check me-1"></i>Activate
+                                </a>
+            margin: 2px;
+        }
+        .user-table {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .filter-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+<div class="admin-container">
+    <!-- Sidebar Navigation -->
+    <nav class="admin-sidebar" style="width: 250px;">
+        <div class="px-3 mb-4">
+            <h4 class="text-white mb-0">
+                <i class="fas fa-user-shield me-2"></i>Admin Panel
+            </h4>
+        </div>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/admin/dashboard}">
+                    <i class="fas fa-chart-line me-2"></i>Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" th:href="@{/admin/users}">
+                    <i class="fas fa-users me-2"></i>All Users
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/admin/job-seekers}">
+                    <i class="fas fa-briefcase me-2"></i>Job Seekers
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/admin/recruiters}">
+                    <i class="fas fa-building me-2"></i>Recruiters
+                </a>
+            </li>
+            <hr class="bg-secondary my-3"/>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/logout}">
+                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="admin-content">
+        <h1 class="mb-4">
+            <i class="fas fa-users me-2"></i>Manage All Users
+        </h1>
+
+        <!-- Success/Error Messages -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <h5 class="mb-3">Filter Users</h5>
+            <div class="btn-group" role="group">
+                <a th:href="@{/admin/users(filter=all)}" 
+                   th:classappend="${currentFilter == 'all' ? 'active' : ''}" 
+                   class="btn btn-outline-primary">
+                    All Users
+                </a>
+                <a th:href="@{/admin/users(filter=active)}" 
+                   th:classappend="${currentFilter == 'active' ? 'active' : ''}" 
+                   class="btn btn-outline-success">
+                    Active
+                </a>
+                <a th:href="@{/admin/users(filter=inactive)}" 
+                   th:classappend="${currentFilter == 'inactive' ? 'active' : ''}" 
+                   class="btn btn-outline-danger">
+                    Inactive
+                </a>
+            </div>
+        </div>
+
+        <!-- Users Table -->
+        <div class="user-table">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>User Type</th>
+                        <th>Registration Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="user : ${users}">
+                        <td th:text="${user.fullName != null && user.fullName != '' ? user.fullName : 'No Name'}"></td>
+                        <td>
+                            <a th:href="@{/admin/user/{id}(id=${user.userId})}"
+                               th:text="${user.email}"
+                               style="text-decoration: none; color: #3498db;">
+                            </a>
+                        </td>
+                        <td>
+                            <span class="badge bg-info" th:text="${user.userType}"></span>
+                        </td>
+                        <td th:text="${#dates.format(user.registrationDate, 'dd-MM-yyyy')}"></td>
+                        <td>
+                            <span th:if="${user.active}" class="status-badge-active">
+                                <i class="fas fa-check-circle me-1"></i>Active
+                            </span>
+                            <span th:if="!${user.active}" class="status-badge-inactive">
+                                <i class="fas fa-ban me-1"></i>Inactive
+                            </span>
+                        </td>
+                        <td>
+                            <a th:href="@{/admin/user/{id}(id=${user.userId})}"
+                               class="btn btn-sm btn-info action-btn">
+                                <i class="fas fa-eye me-1"></i>View
+                            </a>
+                            <th:block th:if="${user.active}">
+                                <a th:href="@{/admin/user/{id}/quick-deactivate(id=${user.userId}, view=users)}"
+                                   class="btn btn-sm btn-danger action-btn user-toggle-btn"
+                                   data-message="Deactivate this user?"
+                                   onclick="return confirmUserToggle(this)">
+                                    <i class="fas fa-ban me-1"></i>Deactivate
+                                </a>
+                            </th:block>
+                            <th:block th:if="!${user.active}">
+                                <a th:href="@{/admin/user/{id}/quick-activate(id=${user.userId}, view=users)}"
+                                   class="btn btn-sm btn-success action-btn user-toggle-btn"
+                                   data-message="Activate this user?"
+                                   onclick="return confirmUserToggle(this)">
+                                    <i class="fas fa-check me-1"></i>Activate
+                                </a>
+                            </th:block>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div th:if="${#lists.isEmpty(users)}" class="alert alert-info m-3 mb-0">
+                <i class="fas fa-info-circle me-2"></i>No users found.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/jquery/jquery.min.js}"></script>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.min.js}"></script>
+<script th:src="@{/js/admin-users.js}"></script>
+</body>
+</html>

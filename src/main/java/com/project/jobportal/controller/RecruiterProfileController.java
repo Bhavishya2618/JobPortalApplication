@@ -32,6 +32,8 @@ public class RecruiterProfileController {
     private final UsersRepository usersRepository;
     private final RecruiterProfileServices recruiterProfileServices;
     
+    
+    
     @Autowired
     private JobPostDeleteService jobpostDeleteService;
 

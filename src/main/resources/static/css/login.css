@@ -1,0 +1,193 @@
+/* RESET */
+body.login-page {
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* FULL BACKGROUND */
+.bg-container {
+  height: 100vh;
+  width: 100%;
+  background: url('../assets/loginPage.png') no-repeat center center;
+  background-size: cover;
+  position: relative;
+}
+
+/* DARK OVERLAY */
+/* .bg-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* background: linear-gradient(
+    rgba(4, 8, 8, 0.6),
+    rgba(4, 20, 40, 0.6)
+  ); */
+/* } */ */
+
+/* LOGO */
+.logo svg {
+  display: block;
+}
+
+.logo text {
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.logo {
+  height: 85px;       /* controls size */
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.logo-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+.logo:hover {
+  transform: scale(1.05);
+  transition: 0.3s ease;
+}
+.logo_left {
+  font-size: 1.4rem;
+  color: white;
+  margin-left: 30px;
+  margin-top: 1.8rem;
+}
+.logo_com {
+  margin-left: 5px;
+  padding: 5px;
+  border-radius: 0.45rem;
+  color: white;
+  background-color: #fb4f14;
+}
+.logo_right {
+  padding-top: 1.8rem;
+  display: flex;
+  font-size: 1rem;
+  color: white;
+  margin-right: 50px;
+}
+.logo_right .Candidate_login_btn {
+  padding: 10px;
+  border-radius: 0.45rem;
+  background-color: #fb4f14;
+  margin-right: 0.5rem;
+}
+.logo_right .Recruiter_login_btn {
+  padding: 10px;
+  border-radius: 0.45rem;
+  background-color: #002244;
+}
+
+/* CENTER FORM */
+.center-wrapper {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  z-index: 2;
+}
+
+/* GLASS CARD */
+.login-card {
+  width: 380px;
+  padding: 40px;
+  border-radius: 25px;
+
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(18px);
+
+  box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+
+  animation: float 5s ease-in-out infinite;
+}
+
+/* FLOAT ANIMATION */
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-2px); }
+  100% { transform: translateY(0px); }
+}
+
+/* TITLE */
+.login-card h2 {
+  text-align: center;
+  color: white;
+  margin-bottom: 25px;
+}
+
+/* INPUT */
+.form-control {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 15px;
+
+  border-radius: 12px;
+  border: none;
+
+  background: rgba(255,255,255,0.2);
+  color: white;
+
+  transition: 0.3s;
+}
+
+.form-control::placeholder {
+  color: rgba(255,255,255,0.7);
+}
+
+.form-control:focus {
+  outline: none;
+  box-shadow: 0 0 12px #ff6b2c;
+  transform: scale(1.03);
+}
+
+/* OPTIONS */
+.options {
+  display: flex;
+  justify-content: space-between;
+  color: white;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.options a {
+  color: #ff6b2c;
+  text-decoration: none;
+}
+
+/* BUTTON */
+.login-btn {
+  width: 100%;
+  padding: 12px;
+
+  border: none;
+  border-radius: 30px;
+
+  background: linear-gradient(45deg, #ff6b2c, #ff8c42);
+  color: white;
+  font-weight: bold;
+
+  transition: 0.3s;
+}
+
+.login-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px #ff6b2c;
+}
+
+/* REGISTER TEXT */
+.login-card p {
+  text-align: center;
+  margin-top: 15px;
+  color: white;
+}
+
+.login-card a {
+  color: #ff6b2c;
+}

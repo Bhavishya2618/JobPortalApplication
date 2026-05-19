@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Admin Dashboard</title>
+    <link rel="icon" type="image/png" href="/assets/web-icon.png">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/styles.css}"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.css}"/>
+    <style>
+        .admin-sidebar {
+            background-color: #2c3e50;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        .admin-sidebar .nav-link {
+            color: #ecf0f1;
+            padding: 15px 20px;
+            margin: 5px 0;
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .admin-sidebar .nav-link:hover {
+            color: #3498db;
+            background-color: rgba(52, 152, 219, 0.1);
+            border-left-color: #3498db;
+        }
+        .admin-sidebar .nav-link.active {
+            color: #3498db;
+            background-color: rgba(52, 152, 219, 0.1);
+            border-left-color: #3498db;
+        }
+        .stat-card {
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3498db;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .stat-card.active {
+            border-left-color: #27ae60;
+        }
+        .stat-card.inactive {
+            border-left-color: #e74c3c;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .admin-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        .admin-content {
+            flex: 1;
+            padding: 30px;
+            background-color: #ecf0f1;
+        }
+    </style>
+</head>
+<body>
+<div class="admin-container">
+    <!-- Sidebar Navigation -->
+    <nav class="admin-sidebar" style="width: 250px;">
+        <div class="px-3 mb-4">
+            <h4 class="text-white mb-0">
+                <i class="fas fa-user-shield me-2"></i>Admin Panel
+            </h4>
+        </div>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/admin/dashboard}">
+                    <i class="fas fa-chart-line me-2"></i>Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/admin/users}">
+                    <i class="fas fa-users me-2"></i>All Users
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/admin/job-seekers}">
+                    <i class="fas fa-briefcase me-2"></i>Job Seekers
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/admin/recruiters}">
+                    <i class="fas fa-building me-2"></i>Recruiters
+                </a>
+            </li>
+            <hr class="bg-secondary my-3"/>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/logout}">
+                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="admin-content">
+        <div class="admin-header">
+            <h1><i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</h1>
+            <p class="mb-0">Manage Job Seekers and Recruiters</p>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <div class="stat-number" th:text="${totalUsers}">0</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+            <div class="stat-card active">
+                <div class="stat-number" th:text="${activeUsers}">0</div>
+                <div class="stat-label">Active Users</div>
+            </div>
+            <div class="stat-card inactive">
+                <div class="stat-number" th:text="${inactiveUsers}">0</div>
+                <div class="stat-label">Inactive Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" th:text="${totalJobSeekers}">0</div>
+                <div class="stat-label">Job Seekers</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" th:text="${totalRecruiters}">0</div>
+                <div class="stat-label">Recruiters</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mt-5">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            <a th:href="@{/admin/users}" class="list-group-item list-group-item-action">
+                                <i class="fas fa-users me-2"></i>View All Users
+                            </a>
+                            <a th:href="@{/admin/job-seekers}" class="list-group-item list-group-item-action">
+                                <i class="fas fa-briefcase me-2"></i>Manage Job Seekers
+                            </a>
+                            <a th:href="@{/admin/recruiters}" class="list-group-item list-group-item-action">
+                                <i class="fas fa-building me-2"></i>Manage Recruiters
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">System Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Platform:</strong> JobPortal Administration</p>
+                        <p><strong>Version:</strong> 1.0.0</p>
+                        <p><strong>Last Updated:</strong> <span th:text="${#temporals.format(#temporals.createNow(), 'dd-MM-yyyy HH:mm')}"></span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/jquery/jquery.min.js}"></script>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.min.js}"></script>
+</body>
+</html>

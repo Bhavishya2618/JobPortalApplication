@@ -1,15 +1,15 @@
 package com.project.jobportal.utils;
 
-import com.project.jobportal.entity.Users;
-import com.project.jobportal.entity.UsersType;
-import org.jspecify.annotations.Nullable;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
+import com.project.jobportal.entity.Users;
+import com.project.jobportal.entity.UsersType;
 
 public class CustomUserDetails implements UserDetails {
 
@@ -54,6 +54,6 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return user.isActive();
     }
 }
