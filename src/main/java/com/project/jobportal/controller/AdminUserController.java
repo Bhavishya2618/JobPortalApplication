@@ -2,6 +2,7 @@ package com.project.jobportal.controller;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -13,20 +14,29 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.project.jobportal.entity.JobPostActivity;
 import com.project.jobportal.entity.JobSeekerProfile;
 import com.project.jobportal.entity.RecruiterProfile;
 import com.project.jobportal.entity.Users;
 import com.project.jobportal.services.AdminUserService;
+import com.project.jobportal.services.JobPostActivityService;
+import com.project.jobportal.services.JobPostDeleteService;
 
 @Controller
 @RequestMapping("/admin")
 public class AdminUserController {
 
     private final AdminUserService adminUserService;
+    private final JobPostActivityService jobPostActivityService;
+    private final JobPostDeleteService jobPostDeleteService;
 
     @Autowired
-    public AdminUserController(AdminUserService adminUserService) {
+    public AdminUserController(AdminUserService adminUserService,
+                               JobPostActivityService jobPostActivityService,
+                               JobPostDeleteService jobPostDeleteService) {
         this.adminUserService = adminUserService;
+        this.jobPostActivityService = jobPostActivityService;
+        this.jobPostDeleteService = jobPostDeleteService;
     }
 
     /**
@@ -127,6 +137,32 @@ public class AdminUserController {
         model.addAttribute("recruiters", recruiters);
         model.addAttribute("currentFilter", filter);
         return "admin-recruiters";
+    }
+
+    /**
+     * View jobs posted by recruiters
+     */
+    @GetMapping("/recruiter-jobs")
+    public String viewRecruiterJobs(Model model) {
+        List<JobPostActivity> recruiterJobs = jobPostActivityService.getAll().stream()
+                .filter(job -> job.getPostedById() != null
+                        && job.getPostedById().getUserTypeId() != null
+                        && "Recruiter".equalsIgnoreCase(job.getPostedById().getUserTypeId().getUserTypeName()))
+                .collect(Collectors.toList());
+
+        model.addAttribute("recruiterJobs", recruiterJobs);
+        model.addAttribute("totalRecruiterJobs", recruiterJobs.size());
+        return "admin-recruiter-jobs";
+    }
+
+    /**
+     * Delete a recruiter job post
+     */
+    @GetMapping("/recruiter-jobs/delete/{id}")
+    public String deleteRecruiterJob(@PathVariable int id, RedirectAttributes redirectAttributes) {
+        jobPostDeleteService.deleteJobPost(id);
+        redirectAttributes.addFlashAttribute("successMessage", "Job deleted successfully!");
+        return "redirect:/admin/recruiter-jobs";
     }
 
     /**

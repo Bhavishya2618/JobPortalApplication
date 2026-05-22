@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Recruiter Jobs - Admin</title>
+    <link rel="icon" type="image/png" href="/assets/web-icon.png">
+    <link rel="stylesheet" type="text/css" th:href="@{/css/styles.css}"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/css/all.css}"/>
+    <style>
+        .admin-sidebar {
+            background-color: #2c3e50;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        .admin-sidebar .nav-link {
+            color: #ecf0f1;
+            padding: 15px 20px;
+            margin: 5px 0;
+            border-left: 3px solid transparent;
+        }
+        .admin-sidebar .nav-link:hover {
+            color: #3498db;
+            background-color: rgba(52, 152, 219, 0.1);
+            border-left-color: #3498db;
+        }
+        .admin-sidebar .nav-link.active {
+            color: #3498db;
+            background-color: rgba(52, 152, 219, 0.1);
+            border-left-color: #3498db;
+        }
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        .admin-content {
+            flex: 1;
+            padding: 30px;
+            background-color: #ecf0f1;
+        }
+        .user-table {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .job-title {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .job-subtitle {
+            color: #7f8c8d;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+<div class="admin-container">
+    <nav class="admin-sidebar" style="width: 250px;">
+        <div class="px-3 mb-4">
+            <h4 class="text-white mb-0">
+                <i class="fas fa-user-shield me-2"></i>Admin Panel
+            </h4>
+        </div>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/admin/dashboard}">
+                    <i class="fas fa-chart-line me-2"></i>Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/admin/users}">
+                    <i class="fas fa-users me-2"></i>All Users
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/admin/job-seekers}">
+                    <i class="fas fa-briefcase me-2"></i>Job Seekers
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/admin/recruiters}">
+                    <i class="fas fa-building me-2"></i>Recruiters
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" th:href="@{/admin/recruiter-jobs}">
+                    <i class="fas fa-clipboard-list me-2"></i>Recruiter Jobs
+                </a>
+            </li>
+            <hr class="bg-secondary my-3"/>
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/logout}">
+                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="admin-content">
+        <h1 class="mb-4">
+            <i class="fas fa-clipboard-list me-2"></i>Recruiter Job Posts
+        </h1>
+
+        <div class="mb-4">
+            <span class="badge bg-primary me-2">Total Jobs</span>
+            <span class="fw-bold" th:text="${totalRecruiterJobs}">0</span>
+        </div>
+
+        <div class="user-table">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                <tr>
+                    <th>Job Title</th>
+                    <th>Company</th>
+                    <th>Location</th>
+                    <th>Posted By</th>
+                    <th>Posted Date</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="job : ${recruiterJobs}">
+                    <td>
+                        <div class="job-title" th:text="${job.jobTitle}"></div>
+                        <div class="job-subtitle" th:text="${job.jobType}"></div>
+                    </td>
+                    <td th:text="${job.jobCompanyId.name}"></td>
+                    <td>
+                        <span th:text="${job.jobLocationId.city}"></span>,
+                        <span th:text="${job.jobLocationId.state}"></span>
+                    </td>
+                    <td th:text="${job.postedById.email}"></td>
+                    <td th:text="${#dates.format(job.postedDate, 'dd-MM-yyyy')}"></td>
+                    <td>
+                        <button type="button"
+                                class="btn btn-sm btn-outline-primary open-job-modal"
+                                data-bs-toggle="modal"
+                                data-bs-target="#jobDetailsModal"
+                                th:data-title="${job.jobTitle}"
+                                th:data-type="${job.jobType}"
+                                th:data-company="${job.jobCompanyId != null ? job.jobCompanyId.name : ''}"
+                                th:data-location="${job.jobLocationId != null ? (job.jobLocationId.city + ', ' + job.jobLocationId.state) : ''}"
+                                th:data-remote="${job.remote}"
+                                th:data-salary="${job.salary}"
+                                th:data-description="${job.descriptionOfJob}"
+                                th:data-posted-by="${job.postedById.email}"
+                                th:data-posted-date="${#dates.format(job.postedDate, 'dd-MM-yyyy')}">
+                            <i class="fas fa-eye me-1"></i>View
+                        </button>
+                        <a th:href="@{/admin/recruiter-jobs/delete/{id}(id=${job.jobPostId})}"
+                           class="btn btn-sm btn-outline-danger ms-2"
+                           onclick="return confirm('Delete this job permanently?');">
+                            <i class="fas fa-trash me-1"></i>Delete
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div th:if="${#lists.isEmpty(recruiterJobs)}" class="alert alert-info m-3 mb-0">
+                <i class="fas fa-info-circle me-2"></i>No recruiter job posts found.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Job Details Modal -->
+<div class="modal fade" id="jobDetailsModal" tabindex="-1" aria-labelledby="jobDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="jobDetailsModalLabel">Job Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <h3 id="modalJobTitle" class="mb-2"></h3>
+                <p class="text-muted mb-3" id="modalJobMeta"></p>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Company:</strong> <span id="modalJobCompany"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Location:</strong> <span id="modalJobLocation"></span>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Remote:</strong> <span id="modalJobRemote"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Salary:</strong> <span id="modalJobSalary"></span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <strong>Description</strong>
+                    <p id="modalJobDescription" class="mt-2"></p>
+                </div>
+                <div class="row text-muted">
+                    <div class="col-md-6">
+                        <strong>Posted By:</strong> <span id="modalJobPostedBy"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Posted Date:</strong> <span id="modalJobPostedDate"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/jquery/jquery.min.js}"></script>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.min.js}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('jobDetailsModal');
+        const modalTitle = document.getElementById('modalJobTitle');
+        const modalMeta = document.getElementById('modalJobMeta');
+        const modalCompany = document.getElementById('modalJobCompany');
+        const modalLocation = document.getElementById('modalJobLocation');
+        const modalRemote = document.getElementById('modalJobRemote');
+        const modalSalary = document.getElementById('modalJobSalary');
+        const modalDescription = document.getElementById('modalJobDescription');
+        const modalPostedBy = document.getElementById('modalJobPostedBy');
+        const modalPostedDate = document.getElementById('modalJobPostedDate');
+
+        document.querySelectorAll('.open-job-modal').forEach(button => {
+            button.addEventListener('click', function () {
+                modalTitle.textContent = this.getAttribute('data-title') || 'N/A';
+                modalMeta.textContent = (this.getAttribute('data-type') || '') + ' • ' + (this.getAttribute('data-company') || '');
+                modalCompany.textContent = this.getAttribute('data-company') || 'N/A';
+                modalLocation.textContent = this.getAttribute('data-location') || 'N/A';
+                modalRemote.textContent = this.getAttribute('data-remote') || 'N/A';
+                modalSalary.textContent = this.getAttribute('data-salary') || 'N/A';
+                modalDescription.textContent = this.getAttribute('data-description') || 'No description available.';
+                modalPostedBy.textContent = this.getAttribute('data-posted-by') || 'N/A';
+                modalPostedDate.textContent = this.getAttribute('data-posted-date') || 'N/A';
+            });
+        });
+    });
+</script>
+</body>
+</html>

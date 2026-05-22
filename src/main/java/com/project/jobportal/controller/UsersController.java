@@ -2,6 +2,7 @@ package com.project.jobportal.controller;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
@@ -34,9 +35,8 @@ public class UsersController {
     }
 
     @GetMapping("/register")
-    public  String register(Model model) {
-        List<UsersType> usersTypes = usersTypeService.getAll();
-        model.addAttribute("getAllTypes", usersTypes);
+    public String register(Model model) {
+        model.addAttribute("getAllTypes", getNonAdminTypes());
         model.addAttribute("user", new Users());
         return "register";
     }
@@ -45,15 +45,20 @@ public class UsersController {
     public String userRegistration(@Valid Users users, Model model) {
 
         Optional<Users> optionalUsers = usersService.getUserByEmail(users.getEmail());
-        if(optionalUsers.isPresent()) {
+        if (optionalUsers.isPresent()) {
             model.addAttribute("error", "Email already registered, please try to register with other email.");
-            List<UsersType> usersTypes = usersTypeService.getAll();
-            model.addAttribute("getAllTypes", usersTypes);
+            model.addAttribute("getAllTypes", getNonAdminTypes());
             model.addAttribute("user", new Users());
             return "register";
         }
         usersService.addNew(users);
         return "redirect:/dashboard/";
+    }
+
+    private List<UsersType> getNonAdminTypes() {
+        return usersTypeService.getAll().stream()
+                .filter(type -> !"Admin".equalsIgnoreCase(type.getUserTypeName()))
+                .collect(Collectors.toList());
     }
 
     @GetMapping("/login")
